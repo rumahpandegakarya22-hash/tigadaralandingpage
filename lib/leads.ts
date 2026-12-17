@@ -60,7 +60,7 @@ export async function saveLead(lead: LeadInput, propertyName: string): Promise<S
   return { status: "created", phone, id: Number(res.lastInsertRowid) };
 }
 
-const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+export const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 const formatDate = (iso: string) =>
   new Intl.DateTimeFormat("id-ID", { dateStyle: "long" }).format(new Date(`${iso}T00:00:00`));

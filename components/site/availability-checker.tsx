@@ -6,6 +6,7 @@ import { Container } from "./container";
 import { SectionHeading } from "./section-heading";
 import { Reveal } from "./reveal";
 import { CtaButton } from "./cta-button";
+import { WaitlistForm } from "./waitlist-form";
 import type { Property } from "@/lib/types";
 import { fillCopy, type LandingCopy } from "@/lib/copy";
 import { buildWhatsappLink, cn } from "@/lib/utils";
@@ -21,10 +22,12 @@ type Status = "idle" | "loading" | "success" | "error";
 
 export function AvailabilityChecker({
   property,
+  slug,
   kamarTypes,
   copy,
 }: {
   property: Property;
+  slug: string;
   kamarTypes: string[];
   copy: LandingCopy;
 }) {
@@ -183,17 +186,27 @@ export function AvailabilityChecker({
                             })
                           : fillCopy(copy.availability_full_detail, { total: result.total, tipe: result.tipe_kamar })}
                       </p>
-                      <CtaButton
-                        as="a"
-                        href={whatsappLink}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        variant={result.available > 0 ? "primary" : "secondary"}
-                        className="mt-4"
-                      >
-                        <MessageCircle className="size-4" aria-hidden="true" />
-                        {result.available > 0 ? copy.availability_book_cta : copy.availability_waitlist_cta}
-                      </CtaButton>
+                      {result.available > 0 ? (
+                        <CtaButton
+                          as="a"
+                          href={whatsappLink}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          variant="primary"
+                          className="mt-4"
+                        >
+                          <MessageCircle className="size-4" aria-hidden="true" />
+                          {copy.availability_book_cta}
+                        </CtaButton>
+                      ) : (
+                        <WaitlistForm
+                          slug={slug}
+                          roomType={result.tipe_kamar}
+                          moveInDate={result.check_in_date}
+                          whatsappLink={whatsappLink}
+                          copy={copy}
+                        />
+                      )}
                     </div>
                   </div>
                 </div>

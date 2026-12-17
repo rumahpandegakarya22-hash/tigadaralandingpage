@@ -52,7 +52,7 @@ export async function renderPropertyPage(slug: string) {
         )}
         {data.rooms.length > 0 && <Rooms rooms={data.rooms} property={data.property} copy={copy} />}
         {data.kamarPhotos.length > 0 && <RoomNumberGallery groups={data.kamarPhotos} copy={copy} />}
-        <AvailabilityChecker property={data.property} kamarTypes={kamarTypes} copy={copy} />
+        <AvailabilityChecker property={data.property} slug={slug} kamarTypes={kamarTypes} copy={copy} />
         <Facilities facilities={data.facilities} copy={copy} />
         <Location property={data.property} copy={copy} />
         <Testimonials testimonials={data.testimonials} copy={copy} />
