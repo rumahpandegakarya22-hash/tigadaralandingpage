@@ -130,6 +130,13 @@ export const landingCopy = sqliteTable("landing_copy", {
   updatedAt: text("updated_at"),
 });
 
+// Pembatas login admin (lib/login-throttle.ts). Dibuat lewat scripts/migrate-login-attempts.mjs.
+export const landingLoginAttempts = sqliteTable("landing_login_attempts", {
+  ip: text("ip").primaryKey(),
+  failedCount: integer("failed_count").notNull(),
+  windowStart: integer("window_start").notNull(),
+});
+
 export const landingFaqs = sqliteTable("landing_faqs", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   propertyId: integer("property_id")
