@@ -52,6 +52,34 @@ export const getKamarTypes = unstable_cache(
   { tags: ["kamar-types"], revalidate: 3600 }
 );
 
+// Ketersediaan per tipe: di-cache 60 detik supaya endpoint publik tidak menghantam DB ops.
+export const getAvailability = unstable_cache(
+  async (tipeKamar: string): Promise<{ total: number; available: number }> => {
+    const res = await pmsClient.execute({
+      sql: `SELECT
+              COUNT(*) AS total,
+              SUM(
+                CASE WHEN NOT EXISTS (
+                    SELECT 1 FROM occupancy_history oh
+                    WHERE CAST(oh.no_kamar AS INTEGER) = k.no_kamar AND oh.status = 'Check-in'
+                  )
+                  AND NOT EXISTS (
+                    SELECT 1 FROM booking b
+                    WHERE b.kamar_no = k.no_kamar AND b.status_booking = 'Check-in'
+                  )
+                THEN 1 ELSE 0 END
+              ) AS available
+            FROM kamar k
+            WHERE k.tipe_kamar = ?`,
+      args: [tipeKamar],
+    });
+    const row = res.rows[0];
+    return { total: Number(row.total), available: Number(row.available ?? 0) };
+  },
+  ["availability"],
+  { revalidate: 60 }
+);
+
 // Daftar properti untuk nav/selector → dibatalkan lewat tag "properties" saat admin edit.
 export const getAllProperties = unstable_cache(
   async (): Promise<PropertySummary[]> => {

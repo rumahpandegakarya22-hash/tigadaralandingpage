@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { pmsClient } from "@/lib/db/client";
+import { getAvailability, getKamarTypes } from "@/lib/data";
 
 export async function GET(req: NextRequest) {
   const { searchParams } = req.nextUrl;
@@ -15,31 +15,11 @@ export async function GET(req: NextRequest) {
   }
 
   try {
-    // Satu query: total unit + berapa yang tersedia sekaligus (conditional aggregation),
-    // hemat satu round-trip ke DB remote. Subquery ditandai NOT EXISTS + index status.
-    const res = await pmsClient.execute({
-      sql: `SELECT
-              COUNT(*) AS total,
-              SUM(
-                CASE WHEN NOT EXISTS (
-                    SELECT 1 FROM occupancy_history oh
-                    WHERE CAST(oh.no_kamar AS INTEGER) = k.no_kamar AND oh.status = 'Check-in'
-                  )
-                  AND NOT EXISTS (
-                    SELECT 1 FROM booking b
-                    WHERE b.kamar_no = k.no_kamar AND b.status_booking = 'Check-in'
-                  )
-                THEN 1 ELSE 0 END
-              ) AS available
-            FROM kamar k
-            WHERE k.tipe_kamar = ?`,
-      args: [tipe_kamar],
-    });
-
-    const row = res.rows[0];
-    const total = Number(row.total);
-    const available = Number(row.available ?? 0);
-
+    // Tipe di luar daftar ditolak dulu, supaya tidak bisa membuat entri cache/query baru sesukanya.
+    if (!(await getKamarTypes()).includes(tipe_kamar)) {
+      return NextResponse.json({ error: "Tipe kamar tidak dikenal" }, { status: 400 });
+    }
+    const { available, total } = await getAvailability(tipe_kamar);
     return NextResponse.json({ available, total, tipe_kamar, check_in_date });
   } catch (err) {
     console.error("Availability check error:", err);
