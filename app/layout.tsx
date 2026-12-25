@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import { Lora, Poppins } from "next/font/google";
 import { SITE_URL } from "@/lib/seo";
 import { getTabIcon } from "@/lib/data";
@@ -50,11 +51,13 @@ const baseMetadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // Nonce CSP (proxy.ts) hanya bisa dipasang pada halaman yang dirender per permintaan.
+  await connection();
   return (
     <html
       lang="id"
