@@ -1,3 +1,4 @@
+import { requireAdminPage } from "@/lib/session";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getLandingData } from "@/lib/data";
@@ -12,6 +13,7 @@ export default async function TextSectionPage({
 }: {
   params: Promise<{ propertySlug: string; section: string }>;
 }) {
+  await requireAdminPage();
   const { propertySlug, section } = await params;
   if (!TEXT_ONLY.includes(section) || !COPY_SECTIONS.some((s) => s.id === section)) notFound();
   const data = await getLandingData(propertySlug);

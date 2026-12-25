@@ -1,3 +1,4 @@
+import { requireAdminPage } from "@/lib/session";
 import { notFound } from "next/navigation";
 import { getLandingData } from "@/lib/data";
 import { saveTabSettings } from "@/app/admin/_actions/tab";
@@ -13,6 +14,7 @@ export default async function TabPage({
 }: {
   params: Promise<{ propertySlug: string }>;
 }) {
+  await requireAdminPage();
   const { propertySlug } = await params;
   const data = await getLandingData(propertySlug);
   if (!data) notFound();

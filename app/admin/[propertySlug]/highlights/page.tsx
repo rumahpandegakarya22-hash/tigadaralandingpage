@@ -1,3 +1,4 @@
+import { requireAdminPage } from "@/lib/session";
 import { notFound } from "next/navigation";
 import { getLandingData } from "@/lib/data";
 import { createHighlight, updateHighlight, deleteHighlight, moveHighlight } from "@/app/admin/_actions/highlights";
@@ -10,6 +11,7 @@ export default async function HighlightsPage({
 }: {
   params: Promise<{ propertySlug: string }>;
 }) {
+  await requireAdminPage();
   const { propertySlug } = await params;
   const data = await getLandingData(propertySlug);
   if (!data) notFound();

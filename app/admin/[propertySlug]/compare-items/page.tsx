@@ -1,3 +1,4 @@
+import { requireAdminPage } from "@/lib/session";
 import { notFound } from "next/navigation";
 import { getLandingData } from "@/lib/data";
 import { DEFAULT_COPY } from "@/lib/copy";
@@ -10,6 +11,7 @@ export default async function CompareItemsPage({
 }: {
   params: Promise<{ propertySlug: string }>;
 }) {
+  await requireAdminPage();
   const { propertySlug } = await params;
   const data = await getLandingData(propertySlug);
   if (!data) notFound();

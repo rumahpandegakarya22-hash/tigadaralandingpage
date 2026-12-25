@@ -1,3 +1,4 @@
+import { requireAdminPage } from "@/lib/session";
 import { notFound } from "next/navigation";
 import { getLandingData } from "@/lib/data";
 import { updateProperty, deleteProperty } from "@/app/admin/_actions/property";
@@ -11,6 +12,7 @@ export default async function PropertyPage({
 }: {
   params: Promise<{ propertySlug: string }>;
 }) {
+  await requireAdminPage();
   const { propertySlug } = await params;
   const data = await getLandingData(propertySlug);
   if (!data) notFound();

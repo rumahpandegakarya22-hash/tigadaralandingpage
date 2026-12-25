@@ -1,3 +1,4 @@
+import { requireAdminPage } from "@/lib/session";
 import { notFound } from "next/navigation";
 import { asc } from "drizzle-orm";
 import { db, pmsClient } from "@/lib/db/client";
@@ -27,6 +28,7 @@ export default async function KamarPhotosPage({
 }: {
   params: Promise<{ propertySlug: string }>;
 }) {
+  await requireAdminPage();
   const { propertySlug } = await params;
   const data = await getLandingData(propertySlug);
   if (!data) notFound();

@@ -1,3 +1,4 @@
+import { requireAdminPage } from "@/lib/session";
 import { notFound } from "next/navigation";
 import { SectionCopy } from "@/components/admin/section-copy";
 import { getLandingData } from "@/lib/data";
@@ -11,6 +12,7 @@ export default async function RoomsPage({
 }: {
   params: Promise<{ propertySlug: string }>;
 }) {
+  await requireAdminPage();
   const { propertySlug } = await params;
   const data = await getLandingData(propertySlug);
   if (!data) notFound();

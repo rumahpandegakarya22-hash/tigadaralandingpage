@@ -1,5 +1,6 @@
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 
 const COOKIE_NAME = "admin_session";
 const SESSION_SECONDS = 60 * 60 * 24;
@@ -43,6 +44,11 @@ export async function destroyAdminSession() {
 export async function isAdminAuthenticated(): Promise<boolean> {
   const cookieStore = await cookies();
   return verifySessionToken(cookieStore.get(COOKIE_NAME)?.value);
+}
+
+/** Untuk halaman admin: lapisan kedua di dekat data, tidak hanya mengandalkan proxy.ts. */
+export async function requireAdminPage() {
+  if (!(await isAdminAuthenticated())) redirect("/admin/login");
 }
 
 export const ADMIN_SESSION_COOKIE = COOKIE_NAME;
