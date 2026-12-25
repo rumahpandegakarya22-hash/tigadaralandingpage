@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { verifyTurnstile } from "@/lib/turnstile";
 import { getAllProperties } from "@/lib/data";
 import { buildLeadMessage, leadSchema, notifyTelegram, saveLead } from "@/lib/leads";
 
@@ -20,6 +21,7 @@ export async function POST(req: NextRequest) {
 
   // Bot mengisi kolom jebakan: pura-pura sukses supaya tidak belajar menghindarinya.
   if (lead.website) return NextResponse.json({ ok: true });
+  if (!(await verifyTurnstile(raw))) return NextResponse.json({ error: "CAPTCHA" }, { status: 403 });
 
   const property = (await getAllProperties()).find((p) => p.slug === lead.slug);
   if (!property) return NextResponse.json({ error: "INVALID", field: "slug" }, { status: 400 });

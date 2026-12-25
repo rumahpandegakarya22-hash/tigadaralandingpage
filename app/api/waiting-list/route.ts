@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { verifyTurnstile } from "@/lib/turnstile";
 import { getAllProperties, getKamarTypes } from "@/lib/data";
 import { notifyTelegram } from "@/lib/leads";
 import { buildWaitingMessage, saveWaiting, waitingSchema } from "@/lib/waiting-list";
@@ -18,6 +19,7 @@ export async function POST(req: NextRequest) {
   }
   const w = parsed.data;
   if (w.website) return NextResponse.json({ ok: true });
+  if (!(await verifyTurnstile(raw))) return NextResponse.json({ error: "CAPTCHA" }, { status: 403 });
 
   const property = (await getAllProperties()).find((p) => p.slug === w.slug);
   if (!property) return NextResponse.json({ error: "INVALID", field: "slug" }, { status: 400 });

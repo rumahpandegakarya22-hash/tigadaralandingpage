@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { CheckCircle, Loader2 } from "lucide-react";
 import { CtaButton } from "./cta-button";
+import { Turnstile } from "./turnstile";
 import type { LandingCopy } from "@/lib/copy";
 
 const inputCls =
@@ -25,6 +26,8 @@ export function WaitlistForm({
   const [phone, setPhone] = useState("");
   const [budget, setBudget] = useState("");
   const [website, setWebsite] = useState(""); // honeypot
+  const [token, setToken] = useState("");
+  const [attempt, setAttempt] = useState(0);
   const [state, setState] = useState<"idle" | "sending" | "done">("idle");
   const [error, setError] = useState("");
 
@@ -44,18 +47,21 @@ export function WaitlistForm({
           moveInDate,
           budgetMax: budget ? Number(budget.replace(/\D/g, "")) || null : null,
           website,
+          turnstileToken: token,
         }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         setError(data.field === "phone" ? copy.waitlist_error_phone : copy.waitlist_error_server);
         setState("idle");
+        setAttempt((n) => n + 1);
         return;
       }
       setState("done");
     } catch {
       setError(copy.waitlist_error_server);
       setState("idle");
+      setAttempt((n) => n + 1);
     }
   }
 
@@ -83,6 +89,7 @@ export function WaitlistForm({
         <input id="wl-budget" inputMode="numeric" placeholder="850000" value={budget} onChange={(e) => setBudget(e.target.value)} className={inputCls} />
       </div>
       <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" value={website} onChange={(e) => setWebsite(e.target.value)} className="hidden" />
+      <Turnstile key={attempt} onToken={setToken} />
       {error ? <p className="text-sm text-red-700 dark:text-red-300">{error}</p> : null}
       <CtaButton type="submit" variant="primary" disabled={state === "sending"}>
         {state === "sending" ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : null}
