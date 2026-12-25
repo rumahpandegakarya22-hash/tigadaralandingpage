@@ -1,6 +1,7 @@
 "use server";
 
 import { z } from "zod";
+import { httpsUrl } from "@/lib/admin/url";
 import { and, asc, eq, max, ne } from "drizzle-orm";
 import { db } from "@/lib/db/client";
 import { landingKamarPhotos } from "@/lib/db/schema";
@@ -8,7 +9,7 @@ import { requireAdmin, revalidateProperty } from "@/lib/admin/crud-helpers";
 
 const schema = z.object({
   noKamar: z.coerce.number().int().positive("Nomor kamar wajib diisi"),
-  url: z.string().url("URL foto tidak valid"),
+  url: httpsUrl("URL foto harus https"),
   alt: z.string().optional(),
   isCover: z.enum(["Tidak", "Ya"]).default("Tidak"),
 });

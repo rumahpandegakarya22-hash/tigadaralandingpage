@@ -3,6 +3,7 @@
 import { z } from "zod";
 import { eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
+import { httpsUrl, mapsEmbed } from "@/lib/admin/url";
 import { db } from "@/lib/db/client";
 import {
   landingProperties,
@@ -22,12 +23,12 @@ const schema = z.object({
   address: z.string().min(1),
   addressDetail: z.string().min(1),
   directions: z.string().min(1),
-  mapsEmbedUrl: z.string().url("URL embed maps tidak valid"),
-  mapsUrl: z.string().url("URL maps tidak valid"),
+  mapsEmbedUrl: mapsEmbed,
+  mapsUrl: httpsUrl("URL maps harus https"),
   whatsappNumber: z.string().min(8, "Nomor WhatsApp tidak valid"),
   phoneDisplay: z.string().min(1),
-  tourVideoUrl: z.string().url().optional().or(z.literal("")),
-  tourVideoPosterUrl: z.string().url().optional().or(z.literal("")),
+  tourVideoUrl: httpsUrl("URL video harus https").optional().or(z.literal("")),
+  tourVideoPosterUrl: httpsUrl("URL poster harus https").optional().or(z.literal("")),
   tourVideoEnabled: z.number().int().min(0).max(1),
 });
 

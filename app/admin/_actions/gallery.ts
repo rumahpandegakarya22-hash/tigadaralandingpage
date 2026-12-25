@@ -1,11 +1,12 @@
 "use server";
 
 import { z } from "zod";
+import { httpsUrl } from "@/lib/admin/url";
 import { landingGalleryPhotos } from "@/lib/db/schema";
 import { createRow, updateRow, deleteRow, reorderRow, nextOrder, revalidateProperty } from "@/lib/admin/crud-helpers";
 
 const schema = z.object({
-  url: z.string().url("URL foto tidak valid"),
+  url: httpsUrl("URL foto harus https"),
   alt: z.string().min(1, "Deskripsi foto wajib diisi"),
 });
 

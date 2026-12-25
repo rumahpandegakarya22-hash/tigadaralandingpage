@@ -1,6 +1,7 @@
 "use server";
 
 import { z } from "zod";
+import { httpsUrl } from "@/lib/admin/url";
 import { eq } from "drizzle-orm";
 import { db } from "@/lib/db/client";
 import { landingRooms, landingRoomPhotos } from "@/lib/db/schema";
@@ -26,7 +27,7 @@ const schema = z.object({
         .map((s) => s.trim())
         .filter(Boolean)
     )
-    .pipe(z.array(z.string().url("Ada URL foto yang tidak valid")).min(1, "Minimal satu URL foto")),
+    .pipe(z.array(httpsUrl("Ada URL foto yang bukan https")).min(1, "Minimal satu URL foto")),
   photoAlt: z.string().min(1, "Deskripsi foto wajib diisi"),
   size: z.string().min(1),
   bed: z.string().min(1),

@@ -1,6 +1,7 @@
 "use server";
 
 import { z } from "zod";
+import { httpsUrl } from "@/lib/admin/url";
 import { landingFacilities } from "@/lib/db/schema";
 import { createRow, updateRow, deleteRow, reorderRow, nextOrder, revalidateProperty } from "@/lib/admin/crud-helpers";
 import { facilityIconOptions } from "@/lib/icon-options";
@@ -9,7 +10,7 @@ const schema = z.object({
   name: z.string().min(1, "Nama fasilitas wajib diisi"),
   description: z.string().min(1, "Deskripsi wajib diisi"),
   icon: z.enum(facilityIconOptions),
-  photoUrl: z.string().url("URL foto tidak valid"),
+  photoUrl: httpsUrl("URL foto harus https"),
   photoAlt: z.string().min(1, "Deskripsi foto wajib diisi"),
 });
 
