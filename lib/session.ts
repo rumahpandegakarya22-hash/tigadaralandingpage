@@ -2,20 +2,21 @@ import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 
 const COOKIE_NAME = "admin_session";
+const SESSION_SECONDS = 60 * 60 * 24;
 const secretKey = new TextEncoder().encode(process.env.SESSION_SECRET!);
 
 async function encrypt(): Promise<string> {
   return new SignJWT({ role: "admin" })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
-    .setExpirationTime("7d")
+    .setExpirationTime("1d")
     .sign(secretKey);
 }
 
 export async function verifySessionToken(token: string | undefined): Promise<boolean> {
   if (!token) return false;
   try {
-    const { payload } = await jwtVerify(token, secretKey, { algorithms: ["HS256"] });
+    const { payload } = await jwtVerify(token, secretKey, { algorithms: ["HS256"], maxTokenAge: SESSION_SECONDS });
     return payload.role === "admin";
   } catch {
     return false;
@@ -30,7 +31,7 @@ export async function createAdminSession() {
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     path: "/",
-    maxAge: 60 * 60 * 24 * 7,
+    maxAge: SESSION_SECONDS,
   });
 }
 
