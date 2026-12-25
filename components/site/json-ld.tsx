@@ -97,7 +97,7 @@ export function JsonLd({ data }: { data: LandingData }) {
       dangerouslySetInnerHTML={{
         __html: JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(
           /</g,
-          "\u003c"
+          "\\u003c"
         ),
       }}
     />
