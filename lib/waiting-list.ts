@@ -26,18 +26,19 @@ export async function saveWaiting(w: WaitingInput, propertyName: string): Promis
   );
   if (lead.status === "capped") return { status: "capped", phone };
 
-  const dup = await pmsClient.execute({
-    sql: `SELECT 1 FROM waiting_list WHERE link_whatsapp = ? AND tipe = ? AND status IN ('Menunggu','Belum FU','Sudah di FU') LIMIT 1`,
-    args: [`https://wa.me/${phone}`, w.roomType],
-  });
-  if (dup.rows.length) return { status: "duplicate", phone };
-
-  await pmsClient.execute({
+  // Satu pendaftaran aktif per nomor + tipe. Cek dan simpan dalam satu perintah supaya
+  // permintaan bersamaan tidak bisa lolos ganda. Route menolak tipe di luar daftar,
+  // jadi maksimal per nomor = jumlah tipe kamar.
+  const link = `https://wa.me/${phone}`;
+  const res = await pmsClient.execute({
     sql: `INSERT INTO waiting_list (nama, nomor_whatsapp, link_whatsapp, tipe, rencana_tanggal, budget_max, status, keterangan)
-          VALUES (?, ?, ?, ?, ?, ?, 'Menunggu', ?)`,
-    args: [w.name, "0" + phone.slice(2), `https://wa.me/${phone}`, w.roomType, w.moveInDate, w.budgetMax, `Landing Page · ${propertyName}`],
+          SELECT ?, ?, ?, ?, ?, ?, 'Menunggu', ?
+          WHERE NOT EXISTS (
+            SELECT 1 FROM waiting_list WHERE link_whatsapp = ? AND tipe = ? AND status IN ('Menunggu','Belum FU','Sudah di FU')
+          )`,
+    args: [w.name, "0" + phone.slice(2), link, w.roomType, w.moveInDate, w.budgetMax, `Landing Page · ${propertyName}`, link, w.roomType],
   });
-  return { status: "created", phone };
+  return { status: res.rowsAffected ? "created" : "duplicate", phone };
 }
 
 export function buildWaitingMessage(w: WaitingInput, phone: string, propertyName: string): string {

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getAllProperties } from "@/lib/data";
+import { getAllProperties, getKamarTypes } from "@/lib/data";
 import { notifyTelegram } from "@/lib/leads";
 import { buildWaitingMessage, saveWaiting, waitingSchema } from "@/lib/waiting-list";
 
@@ -23,6 +23,10 @@ export async function POST(req: NextRequest) {
   if (!property) return NextResponse.json({ error: "INVALID", field: "slug" }, { status: 400 });
 
   try {
+    if (!(await getKamarTypes()).includes(w.roomType)) {
+      return NextResponse.json({ error: "INVALID", field: "roomType" }, { status: 400 });
+    }
+
     const saved = await saveWaiting(w, property.name);
     if (saved.status === "capped") return NextResponse.json({ error: "BUSY" }, { status: 429 });
     if (saved.status === "created") {
