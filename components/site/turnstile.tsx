@@ -49,7 +49,8 @@ export function Turnstile({ onToken }: { onToken: (token: string) => void }) {
           appearance: "interaction-only",
           callback: (token: string) => onToken(token),
           "expired-callback": () => onToken(""),
-          "error-callback": () => onToken(""),
+          // Kode error dikirim sebagai "err-<kode>" supaya tercatat di log server; token asli tidak pernah berawalan itu.
+          "error-callback": (code: string) => onToken(`err-${code}`),
         });
       })
       .catch(() => onToken(""));
