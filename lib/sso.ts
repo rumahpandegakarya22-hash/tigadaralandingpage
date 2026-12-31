@@ -1,7 +1,7 @@
 import { jwtVerify } from "jose";
 
 // Tiket singkat dari dashboard (satu rahasia bersama: LANDING_SSO_SECRET) yang ditukar jadi sesi admin.
-// Password admin tidak pernah dikirim ke mana pun; login password biasa di /admin/login tetap berfungsi.
+// Password admin tidak pernah dikirim ke mana pun; ini satu-satunya cara masuk admin.
 
 export const ISSUER_SSO = "kost-dashboard";
 export const AUDIENCE_SSO = "landing-admin";
