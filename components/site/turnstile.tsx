@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 
 const SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 const SRC = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
@@ -30,6 +30,19 @@ function loadScript() {
     document.head.appendChild(script);
   });
   return loading;
+}
+
+/** Token bisa belum siap saat tombol kirim ditekan, jadi getToken menunggunya (maksimal 10 detik). */
+export function useTurnstileToken() {
+  const token = useRef("");
+  const onToken = useCallback((t: string) => {
+    token.current = t;
+  }, []);
+  const getToken = useCallback(async () => {
+    for (let i = 0; SITE_KEY && !token.current && i < 50; i++) await new Promise((r) => setTimeout(r, 200));
+    return token.current;
+  }, []);
+  return { onToken, getToken };
 }
 
 /** CAPTCHA tak terlihat. Token sekali pakai: ganti `key` setelah submit untuk minta yang baru. */

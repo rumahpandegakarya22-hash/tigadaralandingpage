@@ -5,7 +5,7 @@ import { Loader2, CheckCircle2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { CtaButton } from "./cta-button";
-import { Turnstile } from "./turnstile";
+import { Turnstile, useTurnstileToken } from "./turnstile";
 import { fillCopy, type LandingCopy } from "@/lib/copy";
 
 const PHONE_PATTERN = /^(\+62|62|0)8[0-9]{8,11}$/;
@@ -29,7 +29,7 @@ export function ContactForm({
   const [moveInDate, setMoveInDate] = useState("");
   const [message, setMessage] = useState("");
   const [website, setWebsite] = useState(""); // honeypot
-  const [token, setToken] = useState("");
+  const { onToken, getToken } = useTurnstileToken();
   const [attempt, setAttempt] = useState(0);
   const [errors, setErrors] = useState<FormErrors>({});
   const [status, setStatus] = useState<"idle" | "submitting" | "success">("idle");
@@ -57,7 +57,7 @@ export function ContactForm({
       const res = await fetch("/api/leads", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ slug, name, phone, roomType, moveInDate, message, website, turnstileToken: token }),
+        body: JSON.stringify({ slug, name, phone, roomType, moveInDate, message, website, turnstileToken: await getToken() }),
       });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
@@ -189,7 +189,7 @@ export function ContactForm({
         />
       </div>
 
-      <Turnstile key={attempt} onToken={setToken} />
+      <Turnstile key={attempt} onToken={onToken} />
 
       {errors.server ? <p className="text-sm text-primary-error-text">{errors.server}</p> : null}
 
